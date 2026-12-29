@@ -63,6 +63,10 @@ const save = (requestPath, from, section) => {
             }
             const type = response.headers.get('content-type') || '';
             const finalPath = finalUrl.pathname;
+            //WordPress answers requests for missing images with a similar page
+            if (type.includes('text/html') && /\.(jpe?g|png|gif|svg|webp|pdf|mp[34]|css|js)$/i.test(requestPath)) {
+                return null;
+            }
             if (type.includes('text/html')) {
                 if (!written.has(finalPath)) {
                     written.add(finalPath);
@@ -171,6 +175,8 @@ const rewritePage = async (html, page) => {
     };
 
     $(REMOVE.join(',')).remove();
+    //Scripts for Internet Explorer 8 and older
+    $('head').contents().filter((i, node) => node.type === 'comment').remove();
     $('#mc_embed_signup').closest('.widget').add('#mc_embed_signup').remove(); //Newsletter form
     $('meta[name="robots"][content*="noindex"]').remove();
 

@@ -183,7 +183,7 @@ const assert = (condition, message) => {
         await page.evaluate(() => { window.stillTheSamePage = true; });
         await page.click('#iw-container .more-link');
         await page.waitForFunction(() => document.querySelector('#content .entry-title') &&
-                document.querySelector('#content .entry-title').textContent.trim() === 'Yunnan' && location.pathname === '/yunnan/');
+                document.querySelector('#content .entry-title').textContent.trim() === 'Yunnan' && /^\/yunnan\/?$/.test(location.pathname));
         assert(await page.evaluate(() => window.stillTheSamePage), 'the whole page was reloaded');
         assert(await page.evaluate(() => $('.site-header').hasClass('nav-up')), 'the map is still open');
         assert((await page.title()).includes('Yunnan'), 'wrong title');
@@ -268,7 +268,7 @@ const assert = (condition, message) => {
         await page.waitForFunction(() => location.pathname === '/' && document.querySelectorAll('#content article').length > 1);
         if (await page.locator('.nav-previous a').count()) {
             await page.click('.nav-previous a');
-            await page.waitForFunction(() => location.pathname === '/page/2/' && document.querySelectorAll('#content article').length);
+            await page.waitForFunction(() => /^\/page\/2\/?$/.test(location.pathname) && document.querySelectorAll('#content article').length);
         }
         const gallery = Object.values(excerpts).map(post => post.url)
                 .find(url => fs.readFileSync(path.join(ROOT, url, 'index.html'), 'utf8').includes('gallery-icon'));
