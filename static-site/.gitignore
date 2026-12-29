@@ -1,0 +1,6 @@
+node_modules
+work
+output*
+*.sql
+*.sql.gz
+uploads
