@@ -11,7 +11,7 @@ Tools that turn a backup of hundredtickets.net into a static, read-only site.
 
 ```
 cd static-site
-GOOGLE_MAPS_KEY=... ./build.sh dump.sql uploads output
+GOOGLE_MAPS_KEY=... MAPBOX_KEY=... ./build.sh dump.sql uploads output
 node verify.js output screenshots
 ```
 
