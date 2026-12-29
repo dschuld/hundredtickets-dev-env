@@ -29,3 +29,16 @@ add_action('init', function () {
 add_filter('wp_speculation_rules_configuration', '__return_null');
 add_filter('show_admin_bar', '__return_false');
 add_filter('automatic_updater_disabled', '__return_true');
+
+// Pictures that are lost: remove them together with their caption instead of showing a broken image.
+// Runs after wpautop, so each picture and its caption are in a paragraph of their own.
+add_filter('the_content', function ($content) {
+    $uploads = wp_get_upload_dir();
+    return preg_replace_callback('~<p>\s*<img\b[^>]*>(?:\s*<br\s*/?>\s*<em>[^<]*</em>)?\s*</p>\s*~', function ($match) use ($uploads) {
+        if (!preg_match('~\ssrc=["\']([^"\']+)~', $match[0], $src)) {
+            return $match[0];
+        }
+        $path = preg_replace('~^.*?/wp-content/uploads/~', '/', html_entity_decode($src[1]), 1, $found);
+        return $found && !file_exists($uploads['basedir'] . rawurldecode($path)) ? '' : $match[0];
+    }, $content);
+}, 20);

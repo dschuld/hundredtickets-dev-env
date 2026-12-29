@@ -263,7 +263,10 @@ const assert = (condition, message) => {
     }
 
     await check('menu "Home", older posts, gallery image', async () => {
-        await open('/about/');
+        await open('/');
+        const about = await page.evaluate(() => [...document.querySelectorAll('.nav-menu a')]
+            .find(link => link.textContent.trim() === 'About').getAttribute('href'));
+        await open(about);
         await page.click('.home-menu a');
         await page.waitForFunction(() => location.pathname === '/' && document.querySelectorAll('#content article').length > 1);
         if (await page.locator('.nav-previous a').count()) {
